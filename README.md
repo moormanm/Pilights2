@@ -143,8 +143,9 @@ make service-install
 
 This starts pilights at boot as the `pilights` systemd service. It waits for
 the play/pause button, then plays and loops. It scans `examples/` every 5
-seconds and adds new MP3 files to the playlist. Remove `--active-low` in
-`config/pilights.service` for active-high relays. View logs with
+seconds and adds new MP3 files to the playlist. The service uses active-high
+outputs. For relay boards that switch ON at LOW, add `--active-low` to
+`ExecStart` in `config/pilights.service`. View logs with
 `journalctl -u pilights -f`. Stop it with `sudo systemctl stop pilights`.
 
 To test the receiver without controlling playback or rebooting, run:
