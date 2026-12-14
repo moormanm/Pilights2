@@ -12,6 +12,10 @@ LABELS = {
     "pause": "Play/Pause",
     "next": "Forward",
     "previous": "Back",
+    "volume_up": "Volume up",
+    "volume_down": "Volume down",
+    "lights_off": "0: lights off",
+    "lights_on": "1: lights on",
 }
 
 

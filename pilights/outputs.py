@@ -10,6 +10,7 @@ DEFAULT_PINS = (14, 15, 18, 17, 27, 22, 23, 24)
 
 class Output:
     channels = 8
+    manual_override = False
 
     def set_mask(self, mask: int) -> None:
         raise NotImplementedError
@@ -19,6 +20,14 @@ class Output:
 
     def close(self) -> None:
         pass
+
+
+def handle_light_command(out: Output, command: str | None) -> bool:
+    if command not in ("lights_off", "lights_on"):
+        return False
+    out.manual_override = True
+    out.set_mask((1 << out.channels) - 1 if command == "lights_on" else 0)
+    return True
 
 
 class GpioOutput(Output):

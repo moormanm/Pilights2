@@ -18,7 +18,7 @@ import sys
 import time
 from pathlib import Path
 
-from .outputs import DEFAULT_PINS, ConsoleOutput, GpioOutput
+from .outputs import DEFAULT_PINS, ConsoleOutput, GpioOutput, handle_light_command
 
 
 def _pins(text: str) -> tuple:
@@ -237,6 +237,8 @@ def cmd_play(args) -> int:
                     first = commands.get(timeout=0.2)
                 except queue.Empty:
                     continue
+                if handle_light_command(out, first):
+                    continue
                 if first == "reboot":
                     _reboot_system()
                     return
@@ -245,7 +247,15 @@ def cmd_play(args) -> int:
         index = 0
         while not stop.is_set():
             if not songs:
-                stop.wait(1)
+                try:
+                    command = commands.get(timeout=0.2)
+                except queue.Empty:
+                    continue
+                if handle_light_command(out, command):
+                    continue
+                if command == "reboot":
+                    _reboot_system()
+                    return
                 continue
             index %= len(songs)
             audio, seq = songs[index]
@@ -277,6 +287,8 @@ def cmd_play(args) -> int:
                 try:
                     gap_command = commands.get(timeout=0.1 if gap_paused else min(remaining, 0.1))
                 except queue.Empty:
+                    continue
+                if handle_light_command(out, gap_command):
                     continue
                 if gap_command == "reboot":
                     _reboot_system()

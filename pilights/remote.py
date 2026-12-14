@@ -13,6 +13,8 @@ KEY_COMMANDS = {
     165: "previous",     # KEY_PREVIOUSSONG
     115: "volume_up",    # KEY_VOLUMEUP
     114: "volume_down",  # KEY_VOLUMEDOWN
+    11: "lights_off",    # KEY_0
+    2: "lights_on",      # KEY_1
 }
 
 REPEAT_COMMANDS = {"volume_up", "volume_down"}
@@ -24,6 +26,8 @@ KEY_NAMES = {
     165: "KEY_PREVIOUSSONG",
     115: "KEY_VOLUMEUP",
     114: "KEY_VOLUMEDOWN",
+    11: "KEY_0",
+    2: "KEY_1",
 }
 
 

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .outputs import Output
+from .outputs import Output, handle_light_command
 from .sequence import Sequence
 
 
@@ -258,7 +258,8 @@ def play_song(player: Mpg123, audio: str | Path, seq: Sequence, out: Output, off
               stop: threading.Event | None = None, commands: queue.Queue | None = None) -> str:
     """Play one song and run its sequence. Return a remote playlist command if one was received."""
     events = seq.events
-    out.set_mask(0)
+    if not getattr(out, "manual_override", False):
+        out.set_mask(0)
     player.load(audio)
     if not player.started.wait(15):
         raise RuntimeError(f"{audio}: playback did not start")
@@ -277,6 +278,7 @@ def play_song(player: Mpg123, audio: str | Path, seq: Sequence, out: Output, off
                 command = commands.get_nowait()
             except queue.Empty:
                 command = None
+            handle_light_command(out, command)
             if command == "pause":
                 if paused:
                     player.resume()
@@ -284,10 +286,12 @@ def play_song(player: Mpg123, audio: str | Path, seq: Sequence, out: Output, off
                 else:
                     player.pause()
                     paused = True
-                out.set_mask(current_mask if not paused else 0)
+                if not getattr(out, "manual_override", False):
+                    out.set_mask(current_mask if not paused else 0)
             elif command in ("next", "previous"):
                 player.stop()
-                out.set_mask(0)
+                if not getattr(out, "manual_override", False):
+                    out.set_mask(0)
                 return command
             elif command == "reboot":
                 player.stop()
@@ -308,10 +312,12 @@ def play_song(player: Mpg123, audio: str | Path, seq: Sequence, out: Output, off
             idx += 1
         if mask is not None:
             current_mask = mask
+            out.manual_override = False
             out.set_mask(current_mask)
         wait = (events[idx][0] - t_ms) / 1000.0 if idx < len(events) else 0.05
         time.sleep(min(max(wait, 0.001), 0.005))
     if player.error:
         raise RuntimeError(f"{audio}: {player.error}")
-    out.set_mask(0)
+    if not getattr(out, "manual_override", False):
+        out.set_mask(0)
     return "finished"

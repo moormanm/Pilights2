@@ -132,7 +132,11 @@ uv run pilights play song1.mp3 song2.mp3 --loop --remote
 Power reboots the Raspberry Pi, play/pause toggles playback, forward skips to
 the next song, and back goes to the previous song. Volume + and - change the default
 PipeWire volume by 5%, which also sets the Bluetooth speaker volume. Song navigation wraps at
-the ends of the playlist. The service user must have permission to read the
+the ends of the playlist. Button 0 (`0x16`) turns all lights off; button 1
+(`0x0c`) turns all lights on. The next sequence event sets the lights again.
+Playback continues. Run `make remote-setup` after you update the key map; check
+the scancodes if these buttons do not work.
+The service user must have permission to read the
 selected `/dev/input/event*` device.
 
 ## Run as a service
